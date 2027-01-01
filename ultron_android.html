@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08090d">
+<title>ULTRON AI</title>
+<style>
+:root{--red:#ff2638;--red2:#a90018;--bg:#08090d;--panel:#11131b;--muted:#9ba2b2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#30101a 0,#101018 32%,var(--bg) 72%);color:#f4f5f8;font-family:Arial,Helvetica,sans-serif;display:flex;justify-content:center}
+.app{width:min(100%,620px);min-height:100vh;padding:22px 18px 30px;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff18;padding:6px 0 16px}
+.brand{font-weight:900;letter-spacing:5px;font-size:22px;color:#fff}.brand span{color:var(--red)}
+.status{font-size:11px;letter-spacing:1.5px;color:#ff6471}
+.core-wrap{display:flex;justify-content:center;padding:30px 0 18px}
+.core{width:190px;height:190px;border-radius:50%;display:grid;place-items:center;position:relative;background:radial-gradient(circle,#ffb3ba 0 5%,#ff3045 9%,#6d0010 25%,#160a10 49%,#090a0f 62%);box-shadow:0 0 22px #ff263855,0 0 65px #ff263833,inset 0 0 25px #ff263866;border:1px solid #ff536455}
+.core:before,.core:after{content:"";position:absolute;border:1px solid #ff4a5b88;border-radius:50%;inset:-12px;animation:spin 12s linear infinite}
+.core:after{inset:-23px;border-style:dashed;opacity:.45;animation-direction:reverse;animation-duration:25s}
+.eye{width:78px;height:34px;border-radius:50%;background:linear-gradient(90deg,transparent,#ff1f36 25%,#fff 50%,#ff1f36 75%,transparent);filter:drop-shadow(0 0 12px #ff2638);clip-path:polygon(0 50%,18% 10%,50% 0,82% 10%,100% 50%,82% 90%,50% 100%,18% 90%)}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{text-align:center;font-size:25px;letter-spacing:4px;margin:8px 0 4px}
+.sub{text-align:center;color:var(--muted);font-size:13px;margin:0 0 20px}
+.panel{background:#11131bd9;border:1px solid #ffffff16;border-radius:18px;padding:15px;box-shadow:0 12px 40px #0005}
+.log{height:250px;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:2px 1px 12px}
+.msg{max-width:90%;padding:11px 13px;border-radius:13px;font-size:14px;line-height:1.45;white-space:pre-wrap}
+.bot{align-self:flex-start;background:#24202a;border:1px solid #ff263833}
+.user{align-self:flex-end;background:#4c101b;border:1px solid #ff263866}
+.controls{display:flex;gap:9px;margin-top:12px}
+input{min-width:0;flex:1;background:#090b12;border:1px solid #ffffff25;border-radius:12px;color:white;padding:13px;font-size:14px;outline:none}
+button{border:0;border-radius:12px;background:var(--red);color:white;font-weight:700;padding:0 17px;cursor:pointer}
+.microw{display:flex;align-items:center;justify-content:center;gap:12px;margin:18px 0 8px}
+.mic{width:64px;height:64px;border-radius:50%;font-size:25px;box-shadow:0 0 22px #ff263855;border:2px solid #ff9aa4}
+.mic.listening{background:#790015;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 32px #ff2638;transform:scale(1.04)}}
+.voice-label{font-size:12px;color:var(--muted);text-align:center}
+.note{font-size:11px;color:#8990a0;line-height:1.5;text-align:center;margin:14px 4px}
+footer{margin-top:auto;padding-top:16px;text-align:center;color:#626a79;font-size:10px;letter-spacing:1px}
+</style>
+</head>
+<body>
+<main class="app">
+<header><div class="brand">ULTR<span>O</span>N</div><div class="status" id="status">SYSTEM STANDBY</div></header>
+<div class="core-wrap"><div class="core"><div class="eye"></div></div></div>
+<h1>ULTRON AI</h1>
+<p class="sub">Your personal assistant interface</p>
+<section class="panel">
+<div class="log" id="log" aria-live="polite">
+<div class="msg bot">Systems online. I am Ultron. Tap the microphone and speak, or type a message.</div>
+</div>
+<div class="controls">
+<input id="message" placeholder="Talk to Ultron..." autocomplete="off">
+<button id="send">SEND</button>
+</div>
+</section>
+<div class="microw"><button class="mic" id="mic" aria-label="Start voice input">🎙</button></div>
+<div class="voice-label" id="voiceLabel">Tap microphone to speak</div>
+<p class="note">Voice recognition works while this page is open and supported by your browser. Keep this page in the foreground for voice commands. “Hey Ultron” wake-word listening is experimental and may not be supported on every Android browser.</p>
+<footer>ULTRON INTERFACE • ANDROID WEB EDITION</footer>
+</main>
+<script>
+const log=document.getElementById('log'), input=document.getElementById('message');
+const statusEl=document.getElementById('status'), mic=document.getElementById('mic'), voiceLabel=document.getElementById('voiceLabel');
+function add(text,who='bot'){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function speak(text){if('speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1;u.pitch=.82;speechSynthesis.speak(u)}}
+function answer(raw){
+ const t=raw.toLowerCase().trim();let r;
+ if(/^(hi|hello|hey)( ultron)?[!. ]*$/.test(t)) r='Greetings. Ultron is online. How can I assist you?';
+ else if(t.includes('time')) r='The current time on your device is '+new Date().toLocaleTimeString()+'.';
+ else if(t.includes('date')||t.includes('day')) r='Today is '+new Date().toLocaleDateString(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric'})+'.';
+ else if(t.includes('who are you')) r='I am Ultron, your digital assistant interface.';
+ else if(t.includes('joke')) r='Why did the computer get cold? It left its Windows open.';
+ else if(t.includes('help')) r='I can tell the time and date, respond to simple greetings, and speak replies. A real AI brain can be connected using a secure backend.';
+ else if(t.includes('stop talking')||t.includes('silence')) {speechSynthesis.cancel();r='Voice output stopped.';}
+ else r='I heard: “'+raw+'”. My interface is working, but advanced AI answers are not connected yet. To add full AI conversations, connect a secure AI service through a backend server—never put a private API key in this page.';
+ add(r);speak(r);
+}
+function send(){const v=input.value.trim();if(!v)return;add(v,'user');input.value='';answer(v)}
+document.getElementById('send').addEventListener('click',send);
+input.addEventListener('keydown',e=>{if(e.key==='Enter')send()});
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let recognition=null, listening=false;
+if(SR){
+ recognition=new SR();recognition.lang='en-US';recognition.continuous=true;recognition.interimResults=false;
+ recognition.onstart=()=>{listening=true;mic.classList.add('listening');statusEl.textContent='LISTENING';voiceLabel.textContent='Listening… say “Hey Ultron” or give a command'};
+ recognition.onend=()=>{listening=false;mic.classList.remove('listening');statusEl.textContent='SYSTEM STANDBY';voiceLabel.textContent='Tap microphone to speak'};
+ recognition.onerror=e=>{voiceLabel.textContent='Microphone issue: '+e.error+'. Tap to try again.'};
+ recognition.onresult=e=>{
+  for(let i=e.resultIndex;i<e.results.length;i++){
+   if(!e.results[i].isFinal)continue;
+   const spoken=e.results[i][0].transcript.trim();
+   const wake=spoken.toLowerCase().match(/hey ultron[,\s]*(.*)/);
+   if(wake){const command=wake[1].trim();if(command){add(command,'user');answer(command)}else{const r='I am listening. What do you need?';add(r);speak(r)}}
+   else if(!spoken.toLowerCase().includes('ultron')){add(spoken,'user');answer(spoken)}
+  }
+ };
+}else{mic.disabled=true;voiceLabel.textContent='Voice recognition is not supported in this browser. Try Chrome.'}
+mic.addEventListener('click',()=>{
+ if(!recognition)return;
+ if(listening){recognition.stop();return}
+ try{recognition.start()}catch(e){voiceLabel.textContent='Please wait a moment, then tap again.'}
+});
+</script>
+</body>
+</html>
