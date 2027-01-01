@@ -1,1 +1,181 @@
-# ULTRON-AI
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ULTRON AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#050709;color:#eafff5;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+header{
+ padding:22px 18px;
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid #173b2b;
+}
+.logo{font-size:25px;font-weight:bold;color:#39ff88;letter-spacing:3px}
+.status{font-size:11px;color:#39ff88}
+main{max-width:650px;margin:auto;padding:25px 18px}
+.orb{
+ width:155px;height:155px;border-radius:50%;
+ margin:35px auto;
+ display:flex;align-items:center;justify-content:center;
+ background:radial-gradient(circle,#1c5838,#07130d 65%);
+ border:2px solid #39ff88;
+ box-shadow:0 0 25px #18ff8055,inset 0 0 25px #18ff8055;
+ animation:pulse 2s infinite;
+}
+.orb span{font-size:37px;color:#39ff88;font-weight:bold}
+@keyframes pulse{
+ 50%{box-shadow:0 0 45px #18ff8099,inset 0 0 35px #18ff8055}
+}
+.center{text-align:center}
+h2{color:#39ff88;letter-spacing:2px}
+#status{color:#8aa99a;font-size:13px}
+.chat{
+ height:290px;overflow-y:auto;
+ border:1px solid #173b2b;border-radius:14px;
+ padding:15px;margin-top:25px;background:#080e0b;
+}
+.message{padding:12px;margin:9px 0;border-radius:12px;line-height:1.5}
+.user{background:#103b28;text-align:right}
+.ai{background:#101a15}
+.controls{display:flex;gap:8px;margin-top:15px}
+input{
+ flex:1;min-width:0;background:#101a15;color:white;
+ border:1px solid #245c3c;border-radius:10px;
+ padding:14px;font-size:15px;outline:none
+}
+button{
+ background:#39ff88;color:#00190b;border:0;
+ border-radius:10px;padding:13px;font-weight:bold;
+ cursor:pointer
+}
+.mic{width:55px;font-size:20px}
+footer{text-align:center;color:#587466;font-size:11px;margin:25px}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ULTRON</div>
+ <div class="status">● SYSTEM ONLINE</div>
+</header>
+
+<main>
+ <div class="center">
+  <div class="orb"><span>U</span></div>
+  <h2>ULTRON AI</h2>
+  <p id="status">Your personal assistant is ready.</p>
+  <p style="color:#638675;font-size:12px">
+   VOICE INTERFACE · PERSONAL ASSISTANT
+  </p>
+ </div>
+
+ <div class="chat" id="chat">
+  <div class="message ai">
+   <b style="color:#39ff88">ULTRON:</b><br>
+   Hello! I am ULTRON. How can I assist you today?
+  </div>
+ </div>
+
+ <div class="controls">
+  <input id="input" placeholder="Talk to ULTRON...">
+  <button onclick="send()">SEND</button>
+  <button class="mic" onclick="listen()">🎙</button>
+ </div>
+</main>
+
+<footer>ULTRON AI · PERSONAL ASSISTANT</footer>
+
+<script>
+const chat=document.getElementById("chat");
+const input=document.getElementById("input");
+const statusText=document.getElementById("status");
+
+function addMessage(text,type){
+ const div=document.createElement("div");
+ div.className="message "+type;
+ const label=document.createElement("b");
+ label.style.color="#39ff88";
+ label.textContent=type==="user"?"YOU:":"ULTRON:";
+ div.appendChild(label);
+ div.appendChild(document.createElement("br"));
+ div.appendChild(document.createTextNode(text));
+ chat.appendChild(div);
+ chat.scrollTop=chat.scrollHeight;
+}
+
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ const speech=new SpeechSynthesisUtterance(text);
+ speech.rate=1;
+ speech.pitch=1;
+ speechSynthesis.speak(speech);
+}
+
+function reply(text){
+ const t=text.toLowerCase();
+ let answer;
+
+ if(t.includes("hello")||t.includes("hi"))
+ answer="Hello! It is good to hear from you. How may I help?";
+ else if(t.includes("your name"))
+ answer="I am ULTRON, your personal digital assistant.";
+ else if(t.includes("time"))
+ answer="The current time is "+new Date().toLocaleTimeString()+".";
+ else if(t.includes("date"))
+ answer="Today is "+new Date().toDateString()+".";
+ else if(t.includes("who created you"))
+ answer="I am a digital assistant project created by my developer.";
+ else if(t.includes("thank"))
+ answer="You are welcome. Always ready to assist.";
+ else if(t.includes("open youtube"))
+ answer="Opening YouTube.";
+ else
+ answer="I received your message: "+text+". My advanced AI connection has not been configured yet.";
+
+ addMessage(answer,"ai");
+ speak(answer);
+
+ if(t.includes("open youtube"))
+ window.open("https://www.youtube.com","_blank");
+}
+
+function send(){
+ const text=input.value.trim();
+ if(!text)return;
+ addMessage(text,"user");
+ input.value="";
+ reply(text);
+}
+
+input.addEventListener("keydown",e=>{
+ if(e.key==="Enter")send();
+});
+
+function listen(){
+ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SpeechRecognition){
+  statusText.textContent="Voice recognition is not supported in this browser.";
+  return;
+ }
+ const recognition=new SpeechRecognition();
+ recognition.lang="en-US";
+ recognition.onstart=()=>statusText.textContent="Listening...";
+ recognition.onresult=e=>{
+  input.value=e.results[0][0].transcript;
+  send();
+ };
+ recognition.onend=()=>statusText.textContent="Your assistant is ready.";
+ recognition.onerror=()=>statusText.textContent="Microphone unavailable. Check permissions.";
+ recognition.start();
+}
+</script>
+</body>
+</html>
+
